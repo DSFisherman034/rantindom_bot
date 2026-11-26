@@ -208,6 +208,7 @@ async def generate_respond():
 - ”<@都报(64E9482611B2EBA10A07F0E1E6C0D0A2)>“是在@你。若无特殊澄清，上下文中的“神”均指机器人神，见<talk_to_shen>
 - 用户名仅“深海渔民(27DA648A3E34BFA565FBC1813151AA07)”是开发者深海渔民本人，其他同音或形近字均不是深海渔民本人
 - author名字固定格式为“username(id)“以辅助区分，username相同但id不同应当被理解为不同但同名的用户。通过author给出的名字称呼用户时，不要输出括号和其中的id，只使用括号外的username
+- 如有需要，使用格式 $\textcolor{#RGB}{\text{内容}}$ 输出任意颜色文字，如“你好，我是$\textcolor{#FF0000}{\text{都报}}$，很高兴认识你“，”$\textcolor{#FFFFFF}{\text{看不见我}}$“。注意不是必须，大多数情况不用变色
 </reference>
 """.strip()
 
