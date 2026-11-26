@@ -684,7 +684,7 @@ class Callbacks(QQCallbacks):
     def __init__(self):
         self.last_message_id = None
 
-    async def when_get_dc_message(self, message):
+    async def on_get_dc_message(self, message):
         if message.content == "🦄🦄🦄🦄🦄解除禁言":
             await client.group.mute(group_id, message.author.openid, "del")
             return "已解除"
@@ -731,7 +731,7 @@ class Callbacks(QQCallbacks):
                     message.content,
                 )
 
-    async def when_get_group_message(self, message):
+    async def on_get_group_message(self, message):
         my_bots = ["CE20FFD64A8F181D5CEB9D324032FA83", "651DBD3E69CEFE3E4F85DCAC7851E9F6"]
         if (all(user.is_bot and not user.is_you and user.openid not in my_bots for user in message.mentions) if message.mentions else False) or (message.author.is_bot and message.author.openid not in my_bots):
             pass
