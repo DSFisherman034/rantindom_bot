@@ -503,67 +503,11 @@ def append_history(username, content, image_description, time):
             log.error(f"删掉了{file.name}")
             Path(f"./images/{file.name}").unlink()
 
-def replace_at(content, mentions):
-    pattern = re.compile(r"<@([A-Za-z0-9]{32})>")
-    names = {}
-
-    for user in mentions:
-        names[user.openid] = user.username
-
-    def replace_at(m):
-        id = m.group(1)
-        return f"<@{names[id]}({id[:id_number]})>"
-
-    content = pattern.sub(replace_at, content)
-
-    return content
-
-def replace_face(content):
-    pattern = re.compile(r'<faceType=1,faceId="(\d+)",ext="([^"]*)">')
-
-    def replace_at(m):
-        facename = json.loads(base64.b64decode(m.group(2)).decode("utf-8"))["text"]
-
-        return f"[表情符号:{facename}]"
-
-    content = pattern.sub(replace_at, content)
-
-    content = content.replace(
-        '<faceType=6,faceId="0",ext="eyJ0ZXh0IjoiIn0=">', "[图片]"
-    )
-
-    return content
-
 def replace_time(content):
     m = re.search(r'(\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)\+08:00', content)
 
     return f"{m.group(1)}年{m.group(2)}月{m.group(3)}日 {m.group(4)}:{m.group(5)}"
 
-def replace_bilibili_ark(content):
-    headers = {
-        'User-Agent': 'curl/8.18.0'
-    }
-    
-    m = re.search(r'jump_url:\s*(\S+)', content)
-
-    if m:
-        url = m.group(1)
-
-        headers = {
-            'User-Agent': 'curl/8.18.0'
-        }
-
-        content = requests.get(url, headers=headers, allow_redirects=False).text
-        m = re.search(r'<a href="https://www.bilibili.com/video/([\s\S]*?)\?([\s\S]*?)">Found</a>', content)
-
-        if m:
-            bvid = m.group(1)
-            detail = requests.get(f'https://api.bilibili.com/x/web-interface/view?bvid={bvid}', headers=headers, allow_redirects=False).json()
-
-            return f"<bilibili视频卡片>\n视频数据:\n - 视频标题:{detail["data"]["title"]}\n - 简介:{detail["data"]["desc"]}\n - 时长:{detail["data"]["duration"]}秒\n - up主:{detail["data"]["owner"]["name"]}\n - 播放量:{detail["data"]["stat"]["view"]}\n - 点赞量:{detail["data"]["stat"]["like"]}\n - 投币量:{detail["data"]["stat"]["coin"]}\n - 收藏量:{detail["data"]["stat"]["favorite"]}\n - 转发量:{detail["data"]["stat"]["share"]}\n - 弹幕量:{detail["data"]["stat"]["danmaku"]}\n - 评论量:{detail["data"]["stat"]["reply"]}\n</bilibili视频卡片>"
-        
-        return "<一个未知的bilibili视频>"
-    return content
 
 async def repeated_main():
     global scheduled_message_time
