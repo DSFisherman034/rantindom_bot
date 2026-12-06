@@ -1,5 +1,5 @@
 # ruff: noqa: I001, EXE002
-from botsns import QQClient, QQCallbacks
+from botsns import QQClient, QQCallbacks, QQTools
 import openai
 import sqlite3
 import re
@@ -19,6 +19,7 @@ import traceback
 import os
 import asyncio
 import logging
+import logging.handlers
 
 
 async def web_search(question):
@@ -755,10 +756,10 @@ class Callbacks(QQCallbacks):
             #     await client.group.recall(group_id, message.id)
             #     await client.group.send_markdown(group_id, rules[int(completion.choices[0].message.content)]["description"])
             #     return
-
-            content = replace_at(message.content, message.mentions)
-            content = replace_face(content)
-            content = replace_bilibili_ark(content)
+            message = QQTools.replace_mention(message)
+            message = QQTools.replace_face(message)
+            message = await QQTools.replace_bilibili_ark(message)
+            content = message.content.strip()
 
             image_hashes = []
             for entry in message.attachments:
@@ -927,5 +928,5 @@ if __name__ == "__main__":
     consider_continue_respond_or_not = True
     outputing = False
 
-    client = QQClient(appid, appsecret, "127.0.0.1", 3702, Callbacks())
+    client = QQClient(appid, appsecret, Callbacks(), connect_method="webhook", host="127.0.0.1", port=3702)
     asyncio.run(main())
